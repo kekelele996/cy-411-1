@@ -81,6 +81,11 @@ body {
   border-color: #dfe7df;
 }
 
+.activity-card-reduction {
+  border-color: #86e3e3;
+  background: linear-gradient(135deg, #f0fcfc 0%, #ffffff 100%);
+}
+
 .muted,
 .split-line {
   color: #6d7c73;

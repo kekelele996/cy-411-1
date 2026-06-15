@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
-import { ActivityCategory } from '../../constants/activity';
+import { ActivityCategory, ACTIVITY_CATEGORY_TYPES } from '../../constants/activity';
 import { formatActivityCategory } from '../../utils/formatters';
 
 interface TrendPoint {
@@ -19,23 +19,30 @@ export function CarbonTrendChart({ data }: { data: TrendPoint[] }) {
       acc[row.date] = (acc[row.date] || 0) + row.value;
       return acc;
     }, {});
-    const dates = Object.keys(grouped);
+    const dates = Object.keys(grouped).sort();
+    const values = dates.map((date) => Number(grouped[date].toFixed(2)));
+    const hasReduction = data.some((row) => row.category && ACTIVITY_CATEGORY_TYPES[row.category] === 'reduction');
+
     chart.setOption({
       color: ['#2f7d59'],
       grid: { left: 36, right: 16, top: 20, bottom: 32 },
       tooltip: {
         trigger: 'axis',
-        formatter: (params: any) => `${params[0].axisValue}<br/>${formatActivityCategory(data[params[0].dataIndex]?.category || ActivityCategory.ENERGY)} ${params[0].value} kg CO2e`
+        formatter: (params: any) => {
+          const value = params[0].value;
+          const label = hasReduction ? '净排放' : '排放量';
+          return `${params[0].axisValue}<br/>${label}: ${Math.abs(value).toFixed(2)} kg CO2e${value < 0 ? ' (净减排)' : ''}`;
+        }
       },
       xAxis: { type: 'category', boundaryGap: false, data: dates },
       yAxis: { type: 'value', name: 'kg CO2e' },
       series: [
         {
-          name: '排放量',
+          name: hasReduction ? '净排放' : '排放量',
           type: 'line',
           smooth: true,
           areaStyle: { color: 'rgba(47, 125, 89, 0.12)' },
-          data: dates.map((date) => Number(grouped[date].toFixed(2)))
+          data: values
         }
       ]
     });

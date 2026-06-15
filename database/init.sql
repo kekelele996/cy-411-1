@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS user_roles (
 
 CREATE TABLE IF NOT EXISTS carbon_factors (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  category ENUM('transport','energy','food','shopping') NOT NULL,
+  category ENUM('transport','energy','food','shopping','waste') NOT NULL,
   sub_type VARCHAR(64) NOT NULL,
   factor_value DECIMAL(12,4) NOT NULL,
   unit VARCHAR(32) NOT NULL,
@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS activities (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   user_id BIGINT NOT NULL,
   factor_id BIGINT NULL,
-  category ENUM('transport','energy','food','shopping') NOT NULL,
+  category ENUM('transport','energy','food','shopping','waste') NOT NULL,
   sub_type VARCHAR(64) NOT NULL,
   amount DECIMAL(12,2) NOT NULL,
   unit VARCHAR(32) NOT NULL,
@@ -95,14 +95,26 @@ INSERT IGNORE INTO carbon_factors (id, category, sub_type, factor_value, unit, r
   (4, 'food', 'beef-meal', 6.2000, 'meal', 'Shanghai'),
   (5, 'shopping', 'parcel', 1.1000, 'item', 'Shanghai'),
   (6, 'energy', 'electricity', 0.5300, 'kWh', 'Hangzhou'),
-  (7, 'transport', 'bus', 0.0890, 'km', 'Beijing');
+  (7, 'transport', 'bus', 0.0890, 'km', 'Beijing'),
+  (8, 'waste', 'waste-paper', 1.5000, 'kg', 'Shanghai'),
+  (9, 'waste', 'plastic', 2.2000, 'kg', 'Shanghai'),
+  (10, 'waste', 'metal', 7.8000, 'kg', 'Shanghai'),
+  (11, 'waste', 'glass', 0.3500, 'kg', 'Shanghai'),
+  (12, 'waste', 'waste-paper', 1.4500, 'kg', 'Hangzhou'),
+  (13, 'waste', 'plastic', 2.1000, 'kg', 'Hangzhou'),
+  (14, 'waste', 'metal', 7.5000, 'kg', 'Beijing'),
+  (15, 'waste', 'waste-paper', 1.5500, 'kg', 'Beijing');
 
 INSERT IGNORE INTO activities (id, user_id, factor_id, category, sub_type, amount, unit, carbon_value, record_date, note) VALUES
   (1, 1, 1, 'transport', 'metro', 22.50, 'km', 1.17, CURRENT_DATE(), 'Morning commute'),
   (2, 1, 3, 'energy', 'electricity', 18.00, 'kWh', 10.26, DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY), 'Office lighting'),
   (3, 1, 4, 'food', 'beef-meal', 1.00, 'meal', 6.20, DATE_SUB(CURRENT_DATE(), INTERVAL 2 DAY), 'Client lunch'),
   (4, 2, 6, 'energy', 'electricity', 26.00, 'kWh', 13.78, DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY), 'Store energy'),
-  (5, 3, 7, 'transport', 'bus', 18.00, 'km', 1.60, CURRENT_DATE(), 'Supplier visit');
+  (5, 3, 7, 'transport', 'bus', 18.00, 'km', 1.60, CURRENT_DATE(), 'Supplier visit'),
+  (6, 1, 8, 'waste', 'waste-paper', 5.00, 'kg', -7.50, CURRENT_DATE(), 'Office paper recycling'),
+  (7, 1, 9, 'waste', 'plastic', 2.50, 'kg', -5.50, DATE_SUB(CURRENT_DATE(), INTERVAL 3 DAY), 'Plastic bottles & containers'),
+  (8, 2, 12, 'waste', 'waste-paper', 3.00, 'kg', -4.35, DATE_SUB(CURRENT_DATE(), INTERVAL 2 DAY), 'Packaging paper recycling'),
+  (9, 3, 14, 'waste', 'metal', 1.50, 'kg', -11.25, DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY), 'Aluminum cans collection');
 
 INSERT IGNORE INTO goals (id, user_id, title, target_value, period_type, start_date, end_date, status) VALUES
   (1, 1, 'Keep June emissions under 120 kg', 120.00, 'month', DATE_FORMAT(CURRENT_DATE(), '%Y-%m-01'), LAST_DAY(CURRENT_DATE()), 'active'),

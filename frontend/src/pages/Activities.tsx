@@ -60,7 +60,7 @@ export function Activities() {
             <Select options={Object.values(ActivityCategory).map((value) => ({ value, label: ACTIVITY_CATEGORY_LABELS[value] }))} />
           </Form.Item>
           <Form.Item name="subType" label="子类型" rules={[{ required: true }]}>
-            <Input placeholder="metro / electricity / beef-meal / parcel" />
+            <Input placeholder="metro / electricity / beef-meal / parcel / waste-paper / plastic / metal" />
           </Form.Item>
           <Form.Item name="amount" label="数量" rules={[{ required: true }]}>
             <InputNumber min={0.01} style={{ width: '100%' }} />
